@@ -297,7 +297,7 @@ app.use(((err, req, res, next) => {
     .json({ error: status === 500 ? "Internal error" : err.message });
 }) as express.ErrorRequestHandler);
 await seed();
-server.listen(Number(process.env.PORT || 3000), () =>
+server.listen(Number(process.env.PORT || 3000), process.env.HOST || "127.0.0.1", () =>
   console.log("Krikbuzz listening", server.address()),
 );
 const timer = setInterval(() => tick().catch(console.error), 2000);

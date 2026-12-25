@@ -1,0 +1,8 @@
+node_modules
+.env*
+.pg*
+.git
+dist
+*.log
+tests
+scripts/browser.mjs
