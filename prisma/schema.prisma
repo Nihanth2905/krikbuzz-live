@@ -1,62 +1,81 @@
 generator client {
- provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
+
 datasource db {
- provider = "postgresql"
- url = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
+
 model User {
- id String @id @default(uuid())
- email String @unique
- name String
- password String
- role String @default("fan")
- predictions Prediction[]
- chats Chat[]
+  id            String         @id @default(uuid())
+  email         String         @unique
+  name          String
+  password      String
+  role          String         @default("fan")
+  predictions   Prediction[]
+  chats         Chat[]
+  subscriptions Subscription[]
 }
+
+model Subscription {
+  endpoint String @id
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  keys     Json
+
+  @@index([userId])
+}
+
 model Match {
- id String @id
- seq Int @default(0)
- state Json
- updated DateTime @default(now())
- balls Ball[]
- predictions Prediction[]
- chats Chat[]
+  id          String       @id
+  seq         Int          @default(0)
+  state       Json
+  updated     DateTime     @default(now())
+  balls       Ball[]
+  predictions Prediction[]
+  chats       Chat[]
 }
+
 model Ball {
- matchId String
- match Match @relation(fields:[matchId],references:[id])
- seq Int
- cycle Int
- innings Int
- over Int
- data Json
- commentary String?
- createdAt DateTime @default(now())
- @@id([matchId,seq])
- @@index([matchId,cycle,innings,over])
+  matchId    String
+  match      Match    @relation(fields: [matchId], references: [id])
+  seq        Int
+  cycle      Int
+  innings    Int
+  over       Int
+  data       Json
+  commentary String?
+  createdAt  DateTime @default(now())
+
+  @@id([matchId, seq])
+  @@index([matchId, cycle, innings, over])
 }
+
 model Prediction {
- matchId String
- match Match @relation(fields:[matchId],references:[id])
- userId String
- user User @relation(fields:[userId],references:[id])
- cycle Int
- innings Int
- over Int
- bucket String
- points Int?
- @@id([matchId,cycle,innings,over,userId])
- @@index([matchId,userId])
+  matchId String
+  match   Match  @relation(fields: [matchId], references: [id])
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+  cycle   Int
+  innings Int
+  over    Int
+  bucket  String
+  points  Int?
+
+  @@id([matchId, cycle, innings, over, userId])
+  @@index([matchId, userId])
 }
+
 model Chat {
- id Int @id @default(autoincrement())
- matchId String
- match Match @relation(fields:[matchId],references:[id])
- userId String
- user User @relation(fields:[userId],references:[id])
- text String
- createdAt DateTime @default(now())
- @@index([userId,createdAt])
- @@index([matchId,id])
+  id        Int      @id @default(autoincrement())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([matchId, id])
 }
